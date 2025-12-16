@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""
-test_challenging_environments.py: Test Kalman and Particle Filters on challenging scenarios
-
-Tests three scenarios where Particle Filters should outperform Kalman Filters:
-1. Multimodal Uncertainty
-2. Highly Nonlinear Dynamics  
-3. Non-Gaussian Noise
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -17,7 +9,6 @@ from filters import run_kalman_filter, run_particle_filter
 
 
 def compute_rmse(estimates, ground_truth):
-    """Compute RMSE metrics"""
     if not estimates or not ground_truth:
         return {'x': float('inf'), 'y': float('inf'), 'theta': float('inf'), 'pos': float('inf')}
     
@@ -45,10 +36,9 @@ def compute_rmse(estimates, ground_truth):
 
 def plot_comparison(true_path, noisy_path, kf_path, pf_path, 
                    title, filename):
-    """Plot comparison of paths and filters"""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7))
     
-    # Left plot: Full path comparison
+    #left plot: full path comparison
     true_x = [p[0] for p in true_path]
     true_y = [p[1] for p in true_path]
     noisy_x = [p[0] for p in noisy_path]
@@ -77,7 +67,7 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
     ax1.grid(True, alpha=0.3)
     ax1.legend(loc='best', fontsize=10)
     
-    # Right plot: Error over time
+    #right plot: error over time
     n = len(true_path)
     timesteps = range(n)
     
@@ -108,23 +98,22 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
 
 
 def test_scenario(scenario_name, true_path, noisy_path, filename_prefix, num_particles=2000):
-    """Test both filters on a scenario and return results"""
     print(f"\n{'='*70}")
     print(f"SCENARIO: {scenario_name}")
     print(f"{'='*70}")
     print(f"Path length: {len(true_path)} waypoints")
     
-    # Run Kalman Filter
+    #run kalman filter
     print("Running Kalman Filter...")
     kf_estimates = run_kalman_filter(true_path, noisy_path, initial_state=noisy_path[0])
     
-    # Run Particle Filter with more particles for challenging scenarios
+    #run particle filter with more particles for challenging scenarios
     print(f"Running Particle Filter ({num_particles} particles)...")
     pf_estimates = run_particle_filter(true_path, noisy_path, 
                                        initial_state=noisy_path[0],
                                        num_particles=num_particles)
     
-    # Compute metrics
+    #compute metrics
     print(f"\n{'-'*70}")
     print("Performance Metrics (RMSE)")
     print(f"{'-'*70}")
@@ -151,7 +140,6 @@ def test_scenario(scenario_name, true_path, noisy_path, filename_prefix, num_par
     print(f"  Y:        {pf_rmse['y']:.4f} m")
     print(f"  Theta:    {pf_rmse['theta']:.4f} rad")
     
-    # Compute improvements
     kf_improvement = ((noisy_rmse['pos'] - kf_rmse['pos']) / noisy_rmse['pos']) * 100
     pf_improvement = ((noisy_rmse['pos'] - pf_rmse['pos']) / noisy_rmse['pos']) * 100
     
@@ -159,7 +147,7 @@ def test_scenario(scenario_name, true_path, noisy_path, filename_prefix, num_par
     print(f"  Kalman Filter:   {kf_improvement:+.1f}%")
     print(f"  Particle Filter: {pf_improvement:+.1f}%")
     
-    # Determine winner
+    #determine winner
     if pf_rmse['pos'] < kf_rmse['pos']:
         advantage = ((kf_rmse['pos'] - pf_rmse['pos']) / kf_rmse['pos']) * 100
         print(f"\n🏆 PARTICLE FILTER WINS by {advantage:.1f}%")
@@ -172,7 +160,6 @@ def test_scenario(scenario_name, true_path, noisy_path, filename_prefix, num_par
         print(f"\n🤝 TIE")
         winner = "TIE"
     
-    # Generate plots
     print(f"\nGenerating visualizations...")
     plot_comparison(true_path, noisy_path, kf_estimates, pf_estimates,
                    scenario_name, f"{filename_prefix}_comparison.png")
@@ -190,7 +177,6 @@ def test_scenario(scenario_name, true_path, noisy_path, filename_prefix, num_par
 
 
 def main():
-    """Run Non-Gaussian Noise scenario test"""
     print("="*70)
     print("TESTING FILTERS ON NON-GAUSSIAN NOISE ENVIRONMENT")
     print("="*70)
@@ -200,12 +186,8 @@ def main():
     print("\nParticle Filters excel at handling non-Gaussian distributions.")
     print("="*70)
     
-    # Fixed random seed for reproducibility
     rng = np.random.default_rng(42)
     
-    # ========================================================================
-    # Non-Gaussian Noise Scenario
-    # ========================================================================
     print("\n\nPreparing Non-Gaussian Noise Environment...")
     path = generate_zigzag_path(step_size=0.1, num_segments=6)
     noisy_path = add_heavy_tailed_noise(path, pos_std=0.12, yaw_std=0.12, 
@@ -215,12 +197,15 @@ def main():
         "Non-Gaussian Noise (Heavy-Tailed Outliers)",
         path, noisy_path,
         "nongaussian_noise_scenario",
-        num_particles=3000  # More particles for robustness
+        num_particles=3000
     )
     
     # ========================================================================
     # SUMMARY
     # ========================================================================
+
+
+
     print("\n\n" + "="*70)
     print("FINAL RESULTS")
     print("="*70)

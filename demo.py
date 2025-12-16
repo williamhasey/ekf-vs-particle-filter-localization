@@ -212,7 +212,7 @@ def runExperimentOnAstarPath(env_file, robot_key, goal_config, env_name,
     print(f"  Y:        {pf_rmse['y']:.4f} m")
     print(f"  Theta:    {pf_rmse['theta']:.4f} rad")
     
-    # Compute improvement percentages
+    #compute improvement percentages
     kf_improvement = ((noisy_rmse['pos'] - kf_rmse['pos']) / noisy_rmse['pos']) * 100
     pf_improvement = ((noisy_rmse['pos'] - pf_rmse['pos']) / noisy_rmse['pos']) * 100
     
@@ -220,10 +220,10 @@ def runExperimentOnAstarPath(env_file, robot_key, goal_config, env_name,
     print(f"  Kalman Filter:   {kf_improvement:.1f}%")
     print(f"  Particle Filter: {pf_improvement:.1f}%")
     
-    # Generate plots
+    #plots
     print("\nGenerating plots...")
     
-    # Create figures directory if it doesn't exist
+    #create figures directory if it doesn't exist
     os.makedirs('figuresDemo', exist_ok=True)
     
     plot_comparison(
@@ -255,8 +255,9 @@ def runExperimentOnAstarPath(env_file, robot_key, goal_config, env_name,
 
 def main():
     """
-    Main function to run all filter experiments.
+    runs a demo script to satisfy the project requirements
     """
+
     print("="*70)
     print("COMPREHENSIVE KALMAN FILTER AND PARTICLE FILTER DEMONSTRATION")
     print("="*70)
@@ -264,17 +265,23 @@ def main():
     print("  1. Kalman Filter (KF)")
     print("  2. Particle Filter (PF)")
     print("\nRunning experiments on:")
-    print("  - A* planned paths (4 environments)")
+    print("  - A* planned paths in 3 different environments (doorway, square_obstacle, t_hallway_astar)")
     print("  - Manually created T-hallway path")
-    print("  - Challenging environments (3 scenarios)")
-    print("\n⏱️  Expected runtime: 30-60 seconds (depends on A* planning complexity)")
+    print("  - Challenging environments (3 environments)")
+    print("\n⏱️  Expected runtime: 30-60 seconds")
+    print("\n This script does not require any packages other than the ones assumed to be had according to the project specs")
     print("="*70)
-    
     results = {}
     
+
+
+
     # ========================================================================
     # PART 1: A* PLANNED PATHS
     # ========================================================================
+
+
+
     print("\n" + "="*70)
     print("PART 1: A* PLANNED PATHS")
     print("="*70)
@@ -308,45 +315,47 @@ def main():
             'dtheta': 0.7854,
         },
     ]
-    
-    for exp in astar_experiments:
+    for experiment in astar_experiments:
         try:
             result = runExperimentOnAstarPath(
-                env_file=exp['env_file'],
-                robot_key=exp['robot_key'],
-                goal_config=exp['goal_config'],
-                env_name=exp['env_name'],
-                dx=exp['dx'],
-                dy=exp['dy'],
-                dtheta=exp['dtheta'],
+                env_file=experiment['env_file'],
+                robot_key=experiment['robot_key'],
+                goal_config=experiment['goal_config'],
+                env_name=experiment['env_name'],
+                dx=experiment['dx'],
+                dy=experiment['dy'],
+                dtheta=experiment['dtheta'],
                 num_particles=1000,
                 add_theta_noise=True
             )
             if result:
-                results[exp['env_name']] = result
+                results[experiment['env_name']] = result
         except Exception as e:
-            print(f"\nERROR in {exp['env_name']}: {e}")
+            print(f"\nERROR in {experiment['env_name']}: {e}")
             import traceback
             traceback.print_exc()
     
     # ========================================================================
     # PART 2: MANUALLY CREATED T-HALLWAY PATH
     # ========================================================================
+
+
+
+
     print("\n" + "="*70)
     print("PART 2: MANUALLY CREATED T-HALLWAY PATH")
     print("="*70)
     
     try:
-        # Generate T-hallway path
         start = (0.0, -5.0, 0.0)
         intermediate = (0.0, 2.0, 0.0)
         goal = (-3.5, 2.0, 0.0)
         
         t_path = generate_t_hallway_path(start, intermediate, goal, step_size=0.1)
-        t_noisy = generate_t_hallway_path_noisy(t_path, rng=np.random.default_rng(42))
+        t_noisyPath = generate_t_hallway_path_noisy(t_path, rng=np.random.default_rng(42))
         
         result = runExperimentOnManualPath(
-            t_path, t_noisy, 't_hallway_manual',
+            t_path, t_noisyPath, 't_hallway_manual',
             start_config=start, goal_config=goal,
             num_particles=1000
         )
@@ -366,7 +375,7 @@ def main():
     
     rng = np.random.default_rng(42)
     
-    # Scenario 1: Multimodal Uncertainty
+    #example 1: multimodal
     try:
         print("\n--- Scenario 1: Multimodal Uncertainty (Symmetric Corridor) ---")
         corridor_path = generate_symmetric_corridor_path(step_size=0.1)
@@ -375,7 +384,7 @@ def main():
         result = runExperimentOnManualPath(
             corridor_path, corridor_noisy, 'multimodal_corridor',
             start_config=corridor_path[0], goal_config=corridor_path[-1],
-            num_particles=2000  # More particles for multimodal
+            num_particles=2000  #more particles for multimodal
         )
         if result:
             results['multimodal_corridor'] = result
@@ -384,7 +393,7 @@ def main():
         import traceback
         traceback.print_exc()
     
-    # Scenario 2: Highly Nonlinear Dynamics
+    #example 2: highly nonlinear dynamics
     try:
         print("\n--- Scenario 2: Highly Nonlinear Dynamics (Spiral) ---")
         spiral_path = generate_spiral_path(step_size=0.1, num_turns=2)
@@ -402,7 +411,7 @@ def main():
         import traceback
         traceback.print_exc()
     
-    # Scenario 3: Non-Gaussian Noise
+    #example 3: non-gaussian noise
     try:
         print("\n--- Scenario 3: Non-Gaussian Noise (Zigzag with outliers) ---")
         zigzag_path = generate_zigzag_path(step_size=0.1, num_segments=6)
@@ -424,6 +433,9 @@ def main():
     # ========================================================================
     # SUMMARY
     # ========================================================================
+
+
+    
     print("\n" + "="*70)
     print("SUMMARY OF ALL EXPERIMENTS")
     print("="*70)

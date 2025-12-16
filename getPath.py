@@ -36,7 +36,6 @@ def wrap_angle(theta):
     return ((theta + math.pi) % (2 * math.pi)) - math.pi
 
 def angle_difference(a, b):
-    # shortest absolute difference between two angles
     diff = abs(a - b)
     return min(diff, 2 * math.pi - diff)
 
@@ -49,7 +48,6 @@ def make_discrete(node, dx, dy, dtheta):
     return (round(x, 3), round(y, 3), round(theta, 3))
 
 def euclidean_with_angle(n, m):
-    # distance metric accounting for wrap-around angle
     dx = n[0] - m[0]
     dy = n[1] - m[1]
     dtheta = angle_difference(n[2], m[2])
@@ -75,10 +73,7 @@ def reconstruct_path(parent_dict, goal_node):
 
 def astar_search(start, goal, collision_fn, dx=0.1, dy=0.1, dtheta=(math.pi/4),
                  variant='8', max_iter=100000, heuristic_scale=1.0, goal_tolerance=0.5):
-    """
-    Grid-based A* in SE(2). Returns (path_list, explored_free_list, explored_collision_list, expansions).
-    start, goal are full float tuples; they will be discretized here.
-    """
+
     posMoves, thetaMoves = build_primitives(dx, dy, dtheta, variant)
 
     start_d = make_discrete(start, dx, dy, dtheta)
@@ -182,7 +177,6 @@ def noisy_measurement_from_pose(pose, pos_std=POS_STD, yaw_std=0.0, rng=None, ad
     else:
         theta_noisy = wrap_angle(theta)
 
-    # rounding for readability / consistency with discretized nodes
     return (round(x_noisy, 3), round(y_noisy, 3), round(theta_noisy, 3))
 
 
@@ -200,10 +194,7 @@ def plan_with_astar(env_file='pr2doorway.json', robot_key='pr2', goal_config=(2.
     # load robot and obstacle resources (uses `load_env` from project HW3files/utils)
     robots, obstacles = load_env(env_file)
 
-    # define active DoFs for base
     base_joints = [joint_from_name(robots[robot_key], name) for name in PR2_GROUPS['base']]
-
-    # collision function for this robot and obstacle set
     collision_fn = get_collision_fn_PR2(robots[robot_key], base_joints, list(obstacles.values()))
 
     # start and goal
@@ -228,7 +219,7 @@ def plan_with_astar(env_file='pr2doorway.json', robot_key='pr2', goal_config=(2.
     # create noisy path measurements corresponding to each path node
     noisy_path = []
     if path:
-        # rng_seed makes noisy runs repeatable when provided
+        
         if rng_seed is None:
             rng = np.random.default_rng()
         else:
@@ -251,23 +242,13 @@ def plan_with_astar(env_file='pr2doorway.json', robot_key='pr2', goal_config=(2.
 
     return result
 
-
-def get_path(env_file='pr2doorway.json', robot_key='pr2', goal_config=(2.6, -1.3, -np.pi/2), **kwargs):
-    """Convenience wrapper: run planner and return only the path (or empty list).
-
-    Additional planner parameters may be passed via kwargs (dx, dy, dtheta, etc.).
-    """
-    res = plan_with_astar(env_file=env_file, robot_key=robot_key, goal_config=goal_config, **kwargs)
-    return res.get('path', [])
-
-
 def main(screenshot=False):
-    # Example usage: run planner on default doorway environment
-    res = plan_with_astar(env_file='pr2doorway.json', robot_key='pr2')
+    #example usage: run planner on default doorway environment
+    pathOutputs = plan_with_astar(env_file='pr2doorway.json', robot_key='pr2')
 
-    path = res['path']
-    explored_free = res['explored_free']
-    explored_collision = res['explored_collision']
+    path = pathOutputs['path']
+    explored_free = pathOutputs['explored_free']
+    explored_collision = pathOutputs['explored_collision']
 
     if path:
         print("Path found")
@@ -278,9 +259,9 @@ def main(screenshot=False):
 
     print(f"Total explored free nodes: {len(explored_free)}")
     print(f"Total explored colliding nodes: {len(explored_collision)}")
-    print(f"Run Time: {res['runtime']:.2f}s")
-    print(f"Path cost: {res['cost']:.3f}")
-    print(f"Total expansions: {res['expansions']}")
+    print(f"Run Time: {pathOutputs['runtime']:.2f}s")
+    print(f"Path cost: {pathOutputs['cost']:.3f}")
+    print(f"Total expansions: {pathOutputs['expansions']}")
 
     # plot sensor log (if any)
     true_x = np.array(trueX)

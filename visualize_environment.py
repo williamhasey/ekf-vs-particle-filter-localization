@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""
-visualize_environment.py: Simple script to load and visually inspect an environment with PyBullet.
-"""
+
 
 import os
 import sys
 
-# Set working directory to script location for proper file path resolution
+
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
@@ -15,16 +13,12 @@ from pybullet_tools.utils import connect, disconnect, wait_if_gui
 
 
 def visualize_env(env_file):
-    """Load and visualize an environment in PyBullet.
-    
-    Args:
-        env_file: Path to the JSON environment file (e.g., 'pr2doorway.json')
-    """
+
     # Initialize PyBullet with GUI
     print(f"[Visualizer] Loading PyBullet with GUI...")
     connect(use_gui=True)
     
-    # Load environment
+    #load environment
     print(f"[Visualizer] Loading environment: {env_file}")
     robots, obstacles = load_env(env_file)
     

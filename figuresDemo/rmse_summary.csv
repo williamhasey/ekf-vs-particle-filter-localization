@@ -1,0 +1,8 @@
+Environment,Noisy_Pos_RMSE,KF_Pos_RMSE,PF_Pos_RMSE,KF_Improvement_%,PF_Improvement_%
+doorway,0.1564,0.0673,0.0810,56.97,48.19
+square_obstacle,0.1418,0.0716,0.0854,49.54,39.75
+t_hallway_astar,0.1577,0.0673,0.0779,57.30,50.61
+t_hallway_manual,0.1607,0.0694,0.0825,56.82,48.62
+multimodal_corridor,0.2562,0.1217,0.1192,52.49,53.45
+nonlinear_spiral,0.1773,0.0803,0.0900,54.74,49.24
+nongaussian_zigzag,0.9431,0.4236,0.2482,55.08,73.68

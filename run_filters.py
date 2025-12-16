@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""
-run_filters.py: Main file to demonstrate Kalman Filter and Particle Filter
-on robot path planning scenarios.
 
-This script:
-1. Generates paths using A* planner from getPath.py
-2. Applies Kalman Filter and Particle Filter to noisy measurements
-3. Compares filter performance with visualizations and metrics
-"""
+#run_filters.py: Main file to demonstrate Kalman Filter and Particle Filter on robot path planning scenarios.
+
 
 import sys
 import numpy as np
@@ -17,20 +11,15 @@ from filters import run_kalman_filter, run_particle_filter, wrap_angle
 
 
 def compute_rmse(estimates, ground_truth):
-    """
-    Compute Root Mean Square Error between estimates and ground truth.
-    
-    Args:
-        estimates: List of estimated poses [(x, y, theta), ...]
-        ground_truth: List of true poses [(x, y, theta), ...]
-    
-    Returns:
-        Dictionary with RMSE for x, y, theta, and overall position
-    """
+
+    #Args:
+    #    estimates: List of estimated poses [(x, y, theta), ...]
+    #    ground_truth: List of true poses [(x, y, theta), ...]
+
     if not estimates or not ground_truth:
         return {'x': float('inf'), 'y': float('inf'), 'theta': float('inf'), 'pos': float('inf')}
     
-    # Ensure same length
+    #esure same length
     n = min(len(estimates), len(ground_truth))
     estimates = estimates[:n]
     ground_truth = ground_truth[:n]
@@ -38,13 +27,13 @@ def compute_rmse(estimates, ground_truth):
     x_errors = [(est[0] - gt[0])**2 for est, gt in zip(estimates, ground_truth)]
     y_errors = [(est[1] - gt[1])**2 for est, gt in zip(estimates, ground_truth)]
     
-    # Handle angle wraparound for theta
+    #angle wrapa for theta
     theta_errors = []
     for est, gt in zip(estimates, ground_truth):
         diff = wrap_angle(est[2] - gt[2])
         theta_errors.append(diff**2)
     
-    # Position error (x, y only)
+    #position error, x and y only
     pos_errors = [x_err + y_err for x_err, y_err in zip(x_errors, y_errors)]
     
     return {
@@ -72,7 +61,7 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
     """
     plt.figure(figsize=(12, 10))
     
-    # Extract x, y coordinates
+    #get coords
     true_x = [p[0] for p in true_path]
     true_y = [p[1] for p in true_path]
     noisy_x = [p[0] for p in noisy_path]
@@ -82,7 +71,7 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
     pf_x = [p[0] for p in pf_path]
     pf_y = [p[1] for p in pf_path]
     
-    # Plot paths
+    #plot
     plt.plot(true_x, true_y, '-', label='True path', linewidth=2.5, 
              color='blue', alpha=0.8)
     plt.plot(noisy_x, noisy_y, 'x', label='Noisy measurements', 
@@ -92,7 +81,7 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
     plt.plot(pf_x, pf_y, '-.', label='Particle Filter', linewidth=2, 
              color='orange', alpha=0.8)
     
-    # Mark start and goal
+    #add goal and start config markers to plot
     if start_config:
         plt.plot(start_config[0], start_config[1], 'go', markersize=14, 
                 label='Start', zorder=5, markeredgecolor='darkgreen', markeredgewidth=2)
@@ -116,9 +105,7 @@ def plot_comparison(true_path, noisy_path, kf_path, pf_path,
 def plot_error_over_time(true_path, noisy_path, kf_path, pf_path, 
                          title, filename):
     """
-    Plot position error over time for noisy measurements and filters.
-    
-    Args:
+    Parameters:
         true_path: List of true poses
         noisy_path: List of noisy measurements
         kf_path: Kalman Filter estimates
@@ -126,10 +113,11 @@ def plot_error_over_time(true_path, noisy_path, kf_path, pf_path,
         title: Plot title
         filename: Filename to save plot
     """
+
     n = len(true_path)
     timesteps = range(n)
     
-    # Compute position errors at each timestep
+    #Compute position errors at each step
     noisy_errors = [np.sqrt((n[0] - t[0])**2 + (n[1] - t[1])**2) 
                    for n, t in zip(noisy_path, true_path)]
     kf_errors = [np.sqrt((k[0] - t[0])**2 + (k[1] - t[1])**2) 
@@ -160,27 +148,25 @@ def run_filter_experiment(env_file, robot_key, goal_config, env_name,
                           dx=0.1, dy=0.1, dtheta=0.7854, 
                           num_particles=1000, add_theta_noise=True):
     """
-    Run complete filter experiment on one environment.
-    
-    Args:
+    params:
         env_file: Environment JSON file
         robot_key: Robot key in environment
         goal_config: Goal configuration (x, y, theta)
         env_name: Name for output files
         dx, dy, dtheta: Discretization parameters
         num_particles: Number of particles for particle filter
-        add_theta_noise: Whether to add noise to theta measurements
+        add_theta_noise: Flag to add noise to theta measurements
     
-    Returns:
+    Return:
         Dictionary with results and metrics
     """
     print(f"\n{'='*70}")
     print(f"Running Filter Experiment: {env_name}")
     print(f"{'='*70}")
     
-    # Run A* planner to get path and noisy measurements
+    #Run A* planner function to get path and noisy path
     print("Running A* planner...")
-    res = plan_with_astar(
+    pathOutputs = plan_with_astar(
         env_file=env_file,
         robot_key=robot_key,
         goal_config=goal_config,
@@ -193,11 +179,11 @@ def run_filter_experiment(env_file, robot_key, goal_config, env_name,
         goal_tolerance=0.5,
         use_gui=False,
         add_theta_noise=add_theta_noise,
-        rng_seed=42  # For reproducibility
+        rng_seed=42
     )
     
-    true_path = res['path']
-    noisy_path = res['noisy_path']
+    true_path = pathOutputs['path']
+    noisy_path = pathOutputs['noisy_path']
     
     if not true_path:
         print("ERROR: No path found by planner!")
@@ -207,16 +193,14 @@ def run_filter_experiment(env_file, robot_key, goal_config, env_name,
     print(f"Start: ({true_path[0][0]:.3f}, {true_path[0][1]:.3f}, {true_path[0][2]:.3f})")
     print(f"Goal:  ({true_path[-1][0]:.3f}, {true_path[-1][1]:.3f}, {true_path[-1][2]:.3f})")
     
-    # Run Kalman Filter
     print("\nRunning Kalman Filter...")
     kf_estimates = run_kalman_filter(true_path, noisy_path)
     
-    # Run Particle Filter
     print(f"Running Particle Filter ({num_particles} particles)...")
     pf_estimates = run_particle_filter(true_path, noisy_path, 
                                       num_particles=num_particles)
     
-    # Compute RMSE for each method
+
     print("\n" + "-"*70)
     print("Performance Metrics (RMSE)")
     print("-"*70)
@@ -243,7 +227,7 @@ def run_filter_experiment(env_file, robot_key, goal_config, env_name,
     print(f"  Y:        {pf_rmse['y']:.4f} m")
     print(f"  Theta:    {pf_rmse['theta']:.4f} rad")
     
-    # Compute improvement percentages
+    #improvement percentages
     kf_improvement = ((noisy_rmse['pos'] - kf_rmse['pos']) / noisy_rmse['pos']) * 100
     pf_improvement = ((noisy_rmse['pos'] - pf_rmse['pos']) / noisy_rmse['pos']) * 100
     
@@ -251,14 +235,14 @@ def run_filter_experiment(env_file, robot_key, goal_config, env_name,
     print(f"  Kalman Filter:   {kf_improvement:.1f}%")
     print(f"  Particle Filter: {pf_improvement:.1f}%")
     
-    # Generate plots
+    # plots
     print("\nGenerating plots...")
     plot_comparison(
         true_path, noisy_path, kf_estimates, pf_estimates,
         f"{env_name} - Filter Comparison",
         f"{env_name}_filter_comparison.png",
-        start_config=res['start_config'],
-        goal_config=res['goal_config']
+        start_config=pathOutputs['start_config'],
+        goal_config=pathOutputs['goal_config']
     )
     
     plot_error_over_time(
@@ -294,7 +278,7 @@ def main():
     print("sensor measurements along a planned path.")
     print("="*70)
     
-    # Configuration for each environment
+
     experiments = [
         {
             'env_file': 'pr2doorway.json',
@@ -323,18 +307,9 @@ def main():
             'dy': 0.1,
             'dtheta': 0.7854,
         },
-        {
-            'env_file': 'pr2table.json',
-            'robot_key': 'pr2',
-            'goal_config': (2.0, -1.0, 0.0),  # Closest reachable to (2.5, -1.5)
-            'env_name': 'table',
-            'dx': 0.1,
-            'dy': 0.1,
-            'dtheta': 0.7854,
-        },
     ]
     
-    # Run experiments
+
     results = {}
     for exp in experiments:
         try:
@@ -356,7 +331,7 @@ def main():
             import traceback
             traceback.print_exc()
     
-    # Summary
+    #summarize
     print("\n" + "="*70)
     print("SUMMARY OF ALL EXPERIMENTS")
     print("="*70)

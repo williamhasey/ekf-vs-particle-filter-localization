@@ -70,7 +70,7 @@ def generate_t_hallway_path(start_config=(0.0, -5.0, 0.0),
     """
     path = []
     
-    # Segment 1: Start to intermediate
+    #Start to intermediate
     x1, y1, theta1 = start_config
     x2, y2, theta2 = intermediate_config
     
@@ -86,14 +86,14 @@ def generate_t_hallway_path(start_config=(0.0, -5.0, 0.0),
         theta = (theta + np.pi) % (2 * np.pi) - np.pi
         path.append((round(x, 3), round(y, 3), round(theta, 3)))
     
-    # Segment 2: Intermediate to goal
+    #Intermediate to goal
     x1, y1, theta1 = intermediate_config
     x2, y2, theta2 = goal_config
     
     distance = np.sqrt((x2 - x1)**2 + (y2 - y1)**2)
     num_steps = int(distance / step_size)
     
-    for i in range(1, num_steps + 1):  # Start at 1 to avoid duplicate waypoint
+    for i in range(1, num_steps + 1):
         t = i / num_steps if num_steps > 0 else 1.0
         x = x1 + t * (x2 - x1)
         y = y1 + t * (y2 - y1)
@@ -122,7 +122,7 @@ def generate_t_hallway_path_noisy(path, pos_std=POS_STD, yaw_std=YAW_STD, add_th
     if rng is None:
         rng = np.random.default_rng()
     
-    # Apply noise to each waypoint
+
     noisy_path = [noisy_measurement_from_pose(node, pos_std=pos_std, yaw_std=yaw_std, 
                                                rng=rng, add_theta_noise=add_theta_noise) 
                   for node in path]
@@ -131,14 +131,14 @@ def generate_t_hallway_path_noisy(path, pos_std=POS_STD, yaw_std=YAW_STD, add_th
 
 
 def main():
-    # Generate path
+
     start = (0.0, -5.0, 0.0)
     intermediate = (0.0, 2.0, 0.0)
     goal = (-3.5, 2.0, 0.0)
     
     path = generate_t_hallway_path(start, intermediate, goal, step_size=0.1)
     
-    # Generate noisy path measurements
+
     noisy_path = generate_t_hallway_path_noisy(path)
 
     
@@ -154,13 +154,13 @@ def main():
     plt.plot(path_x, path_y, '-o', label='True path', linewidth=2, markersize=6, alpha=0.9)
     plt.plot(noisy_x, noisy_y, 'x', label='Sensor measurements', linewidth=1.5, markersize=5, alpha=0.9)
     
-    # Plot start
+
     plt.plot(start[0], start[1], 'go', markersize=12, label='Start', zorder=5)
     
-    # Plot intermediate
+
     plt.plot(intermediate[0], intermediate[1], 'bs', markersize=10, label='Intermediate', zorder=5)
     
-    # Plot goal
+
     plt.plot(goal[0], goal[1], 'r*', markersize=15, label='Goal', zorder=5)
     
     plt.xlabel('x [m]', fontsize=12)
