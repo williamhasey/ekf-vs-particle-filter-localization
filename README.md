@@ -36,7 +36,6 @@ The EKF reduced error by 49.5% to 57.3% in every scenario. The particle filter m
 | `pr2_square_obstacle.json`, `pr2_t_hallway.json` | Test environments built for this project |
 | `figures/`, `figuresDemo/` | Output plots and RMSE tables |
 
-
 ## Running it
 
 The code depends on course-provided support files that are not in this repository: `pybullet_tools/` (the course's adaptation of Caelan Garrett's [PyBullet Planning](https://pypi.org/project/pybullet-planning/)), the PR2 robot models in `models/`, `utils.py`, and the `pr2doorway.json` and `pr2table.json` environments. With those files in the project folder and `pybullet`, `numpy`, and `matplotlib` installed:
