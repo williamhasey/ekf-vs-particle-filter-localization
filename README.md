@@ -6,7 +6,7 @@ Final project for EECS 465 / ROB 422 (Introduction to Algorithmic Robotics), Uni
 
 This project compares an extended Kalman filter (EKF) and a particle filter (PF) for estimating a PR2 robot's planar pose (x, y, theta) from noisy position measurements. Each test plans or builds a path through a PyBullet environment, adds simulated sensor noise, runs both filters, and scores each filter by its RMSE against the true path.
 
-The full write-up is in [`report/EECS465_Final_Report.pdf`](report/EECS465_Final_Report.pdf).
+The full paper is in [`report/EKF_vs_Particle_Filter_Localization.pdf`](report/EKF_vs_Particle_Filter_Localization.pdf).
 
 ## Results
 
