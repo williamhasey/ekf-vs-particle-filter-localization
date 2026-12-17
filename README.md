@@ -36,13 +36,6 @@ The EKF reduced error by 49.5% to 57.3% in every scenario. The particle filter m
 | `pr2_square_obstacle.json`, `pr2_t_hallway.json` | Test environments built for this project |
 | `figures/`, `figuresDemo/` | Output plots and RMSE tables |
 
-## Who built what
-
-The commit history follows the files we traded by email while building the project.
-
-- **William Hasey:** A* path generation and the noisy measurement model, the square obstacle and T-hallway environments, the hand-built T-hallway path, and the demo script that runs all 7 test scenarios.
-- **Isaac Heitmann:** the challenging non-Gaussian environments, the EKF and particle filter implementations, and the RMSE evaluation and plotting.
-- We wrote the report together.
 
 ## Running it
 
